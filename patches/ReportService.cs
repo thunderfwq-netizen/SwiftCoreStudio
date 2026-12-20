@@ -18,14 +18,14 @@ public sealed class ReportService
 
     public string ExportJson(ScanSummary summary)
     {
-        var path = Path.Combine(CreateReportDirectory(), $"SwiftCore-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+        var path = Path.Combine(CreateReportDirectory(), $"t'Custos-{DateTime.Now:yyyyMMdd-HHmmss}.json");
         File.WriteAllText(path, JsonSerializer.Serialize(summary, JsonOptions), new UTF8Encoding(false));
         return path;
     }
 
     public string ExportHtml(ScanSummary summary)
     {
-        var path = Path.Combine(CreateReportDirectory(), $"SwiftCore-{DateTime.Now:yyyyMMdd-HHmmss}.html");
+        var path = Path.Combine(CreateReportDirectory(), $"t'Custos-{DateTime.Now:yyyyMMdd-HHmmss}.html");
         var rows = new StringBuilder();
         foreach (var item in summary.Findings.OrderByDescending(f => SeverityRank(f.Severity)))
         {
