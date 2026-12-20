@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "source/**"
+      - "payload/**"
       - ".github/workflows/windows-build.yml"
       - "README.md"
   workflow_dispatch:
@@ -35,17 +35,39 @@ jobs:
         shell: pwsh
         run: choco install innosetup --yes --no-progress
 
-      - name: Extract source snapshot
+      - name: Reassemble and verify source snapshot
         shell: pwsh
         run: |
-          $archive = Join-Path $env:GITHUB_WORKSPACE "source/SwiftCoreStudio_Source_0.1.1.zip"
-          if (-not (Test-Path $archive)) {
-            throw "Source archive was not found: $archive"
+          $payload = Join-Path $env:GITHUB_WORKSPACE "payload"
+          $parts = @(Get-ChildItem -LiteralPath $payload -Filter "part*.b64" | Sort-Object Name)
+          if ($parts.Count -ne 6) {
+            throw "Expected 6 source archive chunks; found $($parts.Count)."
           }
-          Expand-Archive -LiteralPath $archive -DestinationPath $env:GITHUB_WORKSPACE -Force
-          if (-not (Test-Path (Join-Path $env:GITHUB_WORKSPACE "src/SwiftCoreStudio/SwiftCoreStudio.csproj"))) {
+
+          $encoded = ($parts | ForEach-Object {
+            [System.IO.File]::ReadAllText($_.FullName).Trim()
+          }) -join ""
+
+          $archive = Join-Path $env:GITHUB_WORKSPACE "source.tar.xz"
+          $bytes = [System.Convert]::FromBase64String($encoded)
+          [System.IO.File]::WriteAllBytes($archive, $bytes)
+
+          $actualHash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expectedHash = "43d11a0e2bebe6cfec0b29dbec5dcb885d90ac7761245df719627645f83a953b"
+          if ($actualHash -ne $expectedHash) {
+            throw "Source archive SHA256 mismatch. Expected $expectedHash, got $actualHash."
+          }
+
+          tar -xf $archive -C $env:GITHUB_WORKSPACE
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not extract the source archive."
+          }
+
+          $project = Join-Path $env:GITHUB_WORKSPACE "src/SwiftCoreStudio/SwiftCoreStudio.csproj"
+          if (-not (Test-Path -LiteralPath $project)) {
             throw "The source archive does not contain the expected WinUI project."
           }
+          Write-Host "Source snapshot verified: $actualHash"
 
       - name: Show build environment
         shell: pwsh
@@ -55,7 +77,9 @@ jobs:
             (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6/ISCC.exe"),
             (Join-Path $env:ProgramFiles "Inno Setup 6/ISCC.exe")
           ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-          if (-not $iscc) { throw "Inno Setup compiler was not found after installation." }
+          if (-not $iscc) {
+            throw "Inno Setup compiler was not found after installation."
+          }
           Write-Host "ISCC: $iscc"
 
       - name: Restore solution
@@ -70,20 +94,25 @@ jobs:
         shell: pwsh
         run: |
           $setup = Join-Path $env:GITHUB_WORKSPACE "artifacts/SwiftCoreStudioSetup.exe"
-          if (-not (Test-Path $setup)) {
+          if (-not (Test-Path -LiteralPath $setup)) {
             throw "Installer was not produced: $setup"
           }
-          $file = Get-Item $setup
+
+          $file = Get-Item -LiteralPath $setup
           if ($file.Length -lt 1MB) {
             throw "Installer is unexpectedly small ($($file.Length) bytes)."
           }
-          Get-FileHash $setup -Algorithm SHA256
+
+          $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash
+          "Installer SHA256: $hash" | Out-File -FilePath (Join-Path $env:GITHUB_WORKSPACE "artifacts/SHA256.txt") -Encoding utf8
           Write-Host "Installer ready: $setup ($($file.Length) bytes)"
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: SwiftCoreStudioSetup-win-x64
-          path: artifacts/SwiftCoreStudioSetup.exe
+          path: |
+            artifacts/SwiftCoreStudioSetup.exe
+            artifacts/SHA256.txt
           if-no-files-found: error
           retention-days: 14
