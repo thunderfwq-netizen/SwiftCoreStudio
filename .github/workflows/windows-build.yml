@@ -83,6 +83,19 @@ jobs:
           Copy-Item -LiteralPath $source -Destination $target -Force
           Write-Host "Applied ReportService raw-string compilation fix."
 
+          $projectPatch = Join-Path $env:GITHUB_WORKSPACE "patches/SwiftCoreStudio.csproj"
+          $projectTarget = Join-Path $env:GITHUB_WORKSPACE "src/SwiftCoreStudio/SwiftCoreStudio.csproj"
+          $buildPatch = Join-Path $env:GITHUB_WORKSPACE "patches/Build-Installer.ps1"
+          $buildTarget = Join-Path $env:GITHUB_WORKSPACE "scripts/Build-Installer.ps1"
+          foreach ($file in @($projectPatch, $buildPatch)) {
+            if (-not (Test-Path -LiteralPath $file)) {
+              throw "Required WinUI deployment fix was not found: $file"
+            }
+          }
+          Copy-Item -LiteralPath $projectPatch -Destination $projectTarget -Force
+          Copy-Item -LiteralPath $buildPatch -Destination $buildTarget -Force
+          Write-Host "Applied WinUI self-contained deployment and publish configuration fixes."
+
       - name: Show build environment
         shell: pwsh
         run: |
@@ -111,6 +124,19 @@ jobs:
           $working = Split-Path -Parent $exe
           if (-not (Test-Path -LiteralPath $exe)) {
             throw "Published app executable was not found: $exe"
+          }
+
+          $requiredFiles = @(
+            "SwiftCoreStudio.exe",
+            "SwiftCoreStudio.dll",
+            "Microsoft.UI.Xaml.dll",
+            "resources.pri"
+          )
+          $missingFiles = @($requiredFiles | Where-Object {
+            -not (Test-Path -LiteralPath (Join-Path $working $_))
+          })
+          if ($missingFiles.Count -gt 0) {
+            throw "Published app is missing required WinUI files: $($missingFiles -join ', ')"
           }
 
           $startedAt = Get-Date
