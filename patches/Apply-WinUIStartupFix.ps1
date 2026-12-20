@@ -25,9 +25,24 @@ if ($executionLevelMatches.Count -ne 1) {
     throw "Expected exactly one requestedExecutionLevel element in app.manifest; found $($executionLevelMatches.Count)."
 }
 if ($executionLevelMatches[0].Groups[2].Value -ne 'asInvoker') {
-    $manifestText = [regex]::Replace($manifestText, $executionLevelPattern, '1asInvoker3', 1)
+    $manifestText = [regex]::Replace(
+        $manifestText,
+        $executionLevelPattern,
+        [System.Text.RegularExpressions.MatchEvaluator]{
+            param($match)
+            $match.Groups[1].Value + 'asInvoker' + $match.Groups[3].Value
+        },
+        1
+    )
     [System.IO.File]::WriteAllText($manifest, $manifestText, [System.Text.UTF8Encoding]::new($false))
-    Write-Host 'Application execution level set to asInvoker (fixes Setup launch error 740).'
+
+    # Read the file back and fail immediately if the intended level was not persisted.
+    $verifiedManifest = [System.IO.File]::ReadAllText($manifest)
+    $verifiedMatches = [regex]::Matches($verifiedManifest, $executionLevelPattern)
+    if ($verifiedMatches.Count -ne 1 -or $verifiedMatches[0].Groups[2].Value -ne 'asInvoker') {
+        throw 'Could not verify requestedExecutionLevel=asInvoker in app.manifest.'
+    }
+    Write-Host 'Verified application execution level: asInvoker.'
 }
 else {
     Write-Host 'Application already uses asInvoker.'
