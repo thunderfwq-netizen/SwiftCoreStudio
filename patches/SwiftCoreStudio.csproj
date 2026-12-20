@@ -16,6 +16,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <RootNamespace>SwiftCoreStudio</RootNamespace>
     <AssemblyName>t'Custos</AssemblyName>
+    <AssemblyTitle>t'Custos</AssemblyTitle>
+    <Product>t'Custos</Product>
+    <Company>t'Custos</Company>
+    <Description>Swift code analysis and quality workspace</Description>
     <ProjectPriFileName>t'Custos.pri</ProjectPriFileName>
     <Version>0.1.0</Version>
     <Platforms>x64;ARM64</Platforms>
