@@ -15,6 +15,7 @@ PrivilegesRequired=lowest
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\artifacts
 OutputBaseFilename=t'Custos-Setup
+SetupIconFile=..\src\SwiftCoreStudio\Assets\tcustos.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64
 SolidCompression=yes
