@@ -19,6 +19,11 @@ foreach ($requiredPath in @($appXaml, $appCodePath, $manifest)) {
 # It must run as the signed-in user; actions needing elevation should request it
 # separately rather than requiring administrator rights for every launch.
 $manifestText = [System.IO.File]::ReadAllText($manifest)
+if ($manifestText.Contains('name="SwiftCoreStudio.app"')) {
+    $manifestText = $manifestText.Replace('name="SwiftCoreStudio.app"', 'name="t.Custos.app"')
+    [System.IO.File]::WriteAllText($manifest, $manifestText, [System.Text.UTF8Encoding]::new($false))
+    Write-Host 'Application manifest identity renamed to t.Custos.app.'
+}
 $executionLevelPattern = '(?is)(<requestedExecutionLevel\b[^>]*\blevel\s*=\s*")([^"]+)(")'
 $executionLevelMatches = [regex]::Matches($manifestText, $executionLevelPattern)
 if ($executionLevelMatches.Count -ne 1) {
