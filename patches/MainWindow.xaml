@@ -20,7 +20,7 @@
 
                 <StackPanel Orientation="Horizontal" Spacing="12" Margin="20,24,16,28">
                     <Border Width="42" Height="42" CornerRadius="13" Background="#6478F5">
-                        <TextBlock Text="S" FontSize="25" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock Text="t" FontSize="25" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel VerticalAlignment="Center" Spacing="2">
                         <TextBlock Text="t'Custos" FontSize="17" FontWeight="SemiBold" Foreground="#F4F7FC" />
