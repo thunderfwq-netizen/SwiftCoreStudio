@@ -19,9 +19,8 @@ if ($xaml -notmatch '<XamlControlsResources\b') {
     $mergedPattern = '(?is)(<ResourceDictionary\.MergedDictionaries\b[^>]*>)'
 
     if ([regex]::IsMatch($xaml, $mergedPattern)) {
-        $xaml = [regex]::Replace(
+        $xaml = ([regex]::new($mergedPattern)).Replace(
             $xaml,
-            $mergedPattern,
             [System.Text.RegularExpressions.MatchEvaluator]{
                 param($match)
                 $match.Value + [Environment]::NewLine + $resourceLine
@@ -35,9 +34,8 @@ if ($xaml -notmatch '<XamlControlsResources\b') {
             throw 'App.xaml has no ResourceDictionary into which WinUI control resources can be merged.'
         }
 
-        $xaml = [regex]::Replace(
+        $xaml = ([regex]::new($dictionaryPattern)).Replace(
             $xaml,
-            $dictionaryPattern,
             [System.Text.RegularExpressions.MatchEvaluator]{
                 param($match)
                 $match.Value + [Environment]::NewLine +
