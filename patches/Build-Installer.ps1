@@ -34,7 +34,7 @@ if (-not $iscc) {
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
 New-Item -ItemType Directory -Path $publish -Force | Out-Null
 
-Write-Host 'Restoring and publishing SwiftCore Studio...' -ForegroundColor Cyan
+Write-Host 'Restoring and publishing t'Custos...' -ForegroundColor Cyan
 & dotnet publish $project -c Release -r $Runtime --self-contained true `
     -p:WindowsPackageType=None `
     -p:WindowsAppSDKSelfContained=true `
