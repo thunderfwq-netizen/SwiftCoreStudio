@@ -146,6 +146,31 @@ jobs:
             throw "Published app is missing required WinUI files: $($missingFiles -join ', ')"
           }
 
+          # Verify the manifest embedded in the published EXE, not just the
+          # source manifest. This catches regressions that cause Setup error 740.
+          $windowsKits = Join-Path ${env:ProgramFiles(x86)} "Windows Kits/10/bin"
+          $mt = Get-ChildItem -LiteralPath $windowsKits -Filter "mt.exe" -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match "\\\\x64\\\\mt\.exe$" } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $mt) {
+            throw "Windows SDK mt.exe was not found; cannot verify the embedded application manifest."
+          }
+
+          $embeddedManifest = Join-Path $env:RUNNER_TEMP "SwiftCoreStudio.embedded.manifest"
+          & $mt.FullName "-inputresource:$exe;#1" "-out:$embeddedManifest"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $embeddedManifest)) {
+            throw "Could not extract the application manifest from SwiftCoreStudio.exe."
+          }
+
+          [xml]$embeddedXml = Get-Content -LiteralPath $embeddedManifest -Raw
+          $executionLevel = $embeddedXml.SelectSingleNode("//*[local-name()='requestedExecutionLevel']")
+          if (-not $executionLevel -or $executionLevel.GetAttribute("level") -ne "asInvoker") {
+            $actualLevel = if ($executionLevel) { $executionLevel.GetAttribute("level") } else { "<missing>" }
+            throw "Published executable must embed requestedExecutionLevel=asInvoker; found $actualLevel."
+          }
+          Write-Host "Embedded executable manifest verified: requestedExecutionLevel=asInvoker."
+
           $startedAt = Get-Date
           $process = Start-Process -FilePath $exe -WorkingDirectory $working -PassThru
           Start-Sleep -Seconds 10
