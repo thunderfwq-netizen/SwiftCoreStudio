@@ -95,7 +95,11 @@ public sealed partial class MainWindow : Window
         {
             var hwnd = WindowNative.GetWindowHandle(this);
             var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
-            AppWindow.GetFromWindowId(windowId)?.Resize(new Windows.Graphics.SizeInt32(width, height));
+            var appWindow = AppWindow.GetFromWindowId(windowId);
+            appWindow?.Resize(new Windows.Graphics.SizeInt32(width, height));
+            var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "tcustos.ico");
+            if (File.Exists(iconPath))
+                appWindow?.SetIcon(iconPath);
         }
         catch
         {
