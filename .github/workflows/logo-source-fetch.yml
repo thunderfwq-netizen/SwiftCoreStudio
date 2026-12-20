@@ -1,30 +1,56 @@
-name: Retrieve t'Custos logo source
+name: Import t'Custos logo asset
 
 on:
   push:
     branches: [main]
     paths:
       - ".github/workflows/logo-source-fetch.yml"
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  fetch-logo:
+  import-logo:
     runs-on: ubuntu-latest
     steps:
-      - name: Download supplied logo
+      - uses: actions/checkout@v4
+
+      - name: Download and prepare supplied logo
         shell: bash
         run: |
           curl --fail --location --retry 3 \
             --user-agent "Mozilla/5.0" \
             "https://i.postimg.cc/76r60Ynv/Gemini-Generated-Image-a149bc71875505b5.png" \
-            --output tcustos-logo.png
-          file tcustos-logo.png
-          test -s tcustos-logo.png
-      - name: Upload logo source
-        uses: actions/upload-artifact@v4
-        with:
-          name: tcustos-logo-source
-          path: tcustos-logo.png
-          retention-days: 1
+            --output source-logo.png
+          python -m pip install --quiet Pillow
+          mkdir -p branding
+          python - <<'PY'
+          from PIL import Image
+          source = Image.open("source-logo.png").convert("RGBA")
+          bbox = source.getchannel("A").getbbox()
+          if bbox is None:
+              raise SystemExit("The supplied logo is fully transparent.")
+          artwork = source.crop(bbox)
+          side = max(artwork.size)
+          square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+          square.alpha_composite(artwork, ((side-artwork.width)//2, (side-artwork.height)//2))
+          square = square.resize((256, 256), Image.Resampling.LANCZOS)
+          square.save("branding/tcustos-logo.png", format="PNG", optimize=True)
+          square.save(
+              "branding/tcustos.ico",
+              format="ICO",
+              sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)]
+          )
+          print("Prepared", square.size, "logo; alpha:", square.getchannel("A").getextrema())
+          PY
+          file branding/tcustos-logo.png branding/tcustos.ico
+
+      - name: Commit the logo assets to the repository
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add branding/tcustos-logo.png branding/tcustos.ico
+          git commit -m "Add official t'Custos tiger logo assets"
+          git push
