@@ -97,6 +97,35 @@ jobs:
           Copy-Item -LiteralPath $buildPatch -Destination $buildTarget -Force
           Write-Host "Applied WinUI self-contained deployment and publish configuration fixes."
 
+          # Apply the Turkish-first workspace UI and project import workflow.
+          $uiPatches = @(
+            @{
+              Source = "patches/MainWindow.xaml"
+              Target = "src/SwiftCoreStudio/MainWindow.xaml"
+            },
+            @{
+              Source = "patches/MainWindow.xaml.cs"
+              Target = "src/SwiftCoreStudio/MainWindow.xaml.cs"
+            },
+            @{
+              Source = "patches/AnalysisFinding.cs"
+              Target = "src/SwiftCoreStudio/Models/AnalysisFinding.cs"
+            }
+          )
+
+          foreach ($patch in $uiPatches) {
+            $sourcePath = Join-Path $env:GITHUB_WORKSPACE $patch.Source
+            $targetPath = Join-Path $env:GITHUB_WORKSPACE $patch.Target
+            if (-not (Test-Path -LiteralPath $sourcePath)) {
+              throw "Required user experience patch was not found: $sourcePath"
+            }
+            if (-not (Test-Path -LiteralPath (Split-Path -Parent $targetPath))) {
+              throw "UI patch target directory was not found: $targetPath"
+            }
+            Copy-Item -LiteralPath $sourcePath -Destination $targetPath -Force
+            Write-Host "Applied $($patch.Target)"
+          }
+
           $startupFix = Join-Path $env:GITHUB_WORKSPACE "patches/Apply-WinUIStartupFix.ps1"
           if (-not (Test-Path -LiteralPath $startupFix)) {
             throw "Required additive WinUI startup fix was not found: $startupFix"
