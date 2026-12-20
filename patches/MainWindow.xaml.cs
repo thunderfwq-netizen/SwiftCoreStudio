@@ -33,7 +33,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Title = "SwiftCore Studio";
+        Title = "t'Custos";
         FindingsList.ItemsSource = _findings;
         ToolsList.ItemsSource = Array.Empty<ToolStatus>();
         TrySetWindowSize(1440, 900);
@@ -175,7 +175,7 @@ public sealed partial class MainWindow : Window
         if (e.DataView.Contains(StandardDataFormats.StorageItems))
         {
             e.AcceptedOperation = DataPackageOperation.Copy;
-            e.DragUIOverride.Caption = "Projeyi SwiftCore Studio'ya ekle";
+            e.DragUIOverride.Caption = "Projeyi t'Custos'a ekle";
             e.DragUIOverride.IsCaptionVisible = true;
         }
         else
@@ -379,7 +379,7 @@ public sealed partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(safeName)) safeName = "Swift-Projesi";
         var root = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SwiftCoreStudio", "ImportedProjects");
+            "t'Custos", "ImportedProjects");
         Directory.CreateDirectory(root);
         return Path.Combine(root, $"{safeName}-{DateTime.Now:yyyyMMdd-HHmmss-fff}");
     }
