@@ -69,6 +69,20 @@ jobs:
           }
           Write-Host "Source snapshot verified: $actualHash"
 
+      - name: Apply verified source fixes
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:GITHUB_WORKSPACE "patches/ReportService.cs"
+          $target = Join-Path $env:GITHUB_WORKSPACE "src/SwiftCoreStudio/Services/ReportService.cs"
+          if (-not (Test-Path -LiteralPath $source)) {
+            throw "Required source fix was not found: $source"
+          }
+          if (-not (Test-Path -LiteralPath (Split-Path -Parent $target))) {
+            throw "Target source directory was not found."
+          }
+          Copy-Item -LiteralPath $source -Destination $target -Force
+          Write-Host "Applied ReportService raw-string compilation fix."
+
       - name: Show build environment
         shell: pwsh
         run: |
