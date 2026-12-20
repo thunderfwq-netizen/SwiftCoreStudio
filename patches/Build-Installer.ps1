@@ -52,6 +52,6 @@ Write-Host 'Creating the single-file installer...' -ForegroundColor Cyan
 & $iscc $iss
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup packaging failed. See compiler output above.' }
 
-$setup = Join-Path $root 'artifacts\t'Custos-Setup.exe'
+$setup = Join-Path $root "artifacts\t'Custos-Setup.exe"
 if (-not (Test-Path $setup)) { throw 'Installer output was not created.' }
 Write-Host "Done: $setup" -ForegroundColor Green
