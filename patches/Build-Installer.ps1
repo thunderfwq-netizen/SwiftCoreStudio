@@ -34,7 +34,7 @@ if (-not $iscc) {
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
 New-Item -ItemType Directory -Path $publish -Force | Out-Null
 
-Write-Host 'Restoring and publishing t'Custos...' -ForegroundColor Cyan
+Write-Host "Restoring and publishing t'Custos..." -ForegroundColor Cyan
 & dotnet publish $project -c Release -r $Runtime --self-contained true `
     -p:WindowsPackageType=None `
     -p:WindowsAppSDKSelfContained=true `
@@ -52,6 +52,6 @@ Write-Host 'Creating the single-file installer...' -ForegroundColor Cyan
 & $iscc $iss
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup packaging failed. See compiler output above.' }
 
-$setup = Join-Path $root 'artifacts\SwiftCoreStudioSetup.exe'
+$setup = Join-Path $root 'artifacts\t'Custos-Setup.exe'
 if (-not (Test-Path $setup)) { throw 'Installer output was not created.' }
 Write-Host "Done: $setup" -ForegroundColor Green
