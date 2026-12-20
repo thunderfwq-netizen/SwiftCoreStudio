@@ -126,7 +126,7 @@ internal static class StartupDiagnostics
         {
             var directory = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "SwiftCoreStudio");
+                "t'Custos");
             Directory.CreateDirectory(directory);
 
             var path = Path.Combine(directory, "startup-crash.log");
