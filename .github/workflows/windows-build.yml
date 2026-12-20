@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "payload/**"
+      - "patches/**"
       - ".github/workflows/windows-build.yml"
       - "README.md"
   workflow_dispatch:
@@ -96,6 +97,15 @@ jobs:
           Copy-Item -LiteralPath $buildPatch -Destination $buildTarget -Force
           Write-Host "Applied WinUI self-contained deployment and publish configuration fixes."
 
+          $startupFix = Join-Path $env:GITHUB_WORKSPACE "patches/Apply-WinUIStartupFix.ps1"
+          if (-not (Test-Path -LiteralPath $startupFix)) {
+            throw "Required additive WinUI startup fix was not found: $startupFix"
+          }
+          & $startupFix
+          if ($LASTEXITCODE -ne 0) {
+            throw "Applying WinUI startup fixes failed."
+          }
+
       - name: Show build environment
         shell: pwsh
         run: |
@@ -130,7 +140,7 @@ jobs:
             "SwiftCoreStudio.exe",
             "SwiftCoreStudio.dll",
             "Microsoft.UI.Xaml.dll",
-            "resources.pri"
+            "SwiftCoreStudio.pri"
           )
           $missingFiles = @($requiredFiles | Where-Object {
             -not (Test-Path -LiteralPath (Join-Path $working $_))
@@ -153,6 +163,11 @@ jobs:
               Where-Object { $_.Message -match "SwiftCoreStudio|Microsoft.UI.Xaml|WindowsAppRuntime" } |
               Select-Object -First 8 TimeCreated, Id, ProviderName, Message
             if ($events) { $events | Format-List | Out-String | Write-Host }
+            $crashLog = Join-Path $env:LOCALAPPDATA "SwiftCoreStudio/startup-crash.log"
+            if (Test-Path -LiteralPath $crashLog) {
+              Write-Host "=== startup-crash.log ==="
+              Get-Content -LiteralPath $crashLog -Raw | Write-Host
+            }
             throw "WinUI startup smoke test failed."
           }
 
