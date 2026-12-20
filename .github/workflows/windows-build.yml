@@ -150,7 +150,7 @@ jobs:
           # source manifest. This catches regressions that cause Setup error 740.
           $windowsKits = Join-Path ${env:ProgramFiles(x86)} "Windows Kits/10/bin"
           $mt = Get-ChildItem -LiteralPath $windowsKits -Filter "mt.exe" -Recurse -ErrorAction SilentlyContinue |
-            Where-Object { $_.FullName -match "\\\\x64\\\\mt\.exe$" } |
+            Where-Object { $_.FullName -match '\\x64\\mt\.exe$' } |
             Sort-Object FullName -Descending |
             Select-Object -First 1
           if (-not $mt) {
