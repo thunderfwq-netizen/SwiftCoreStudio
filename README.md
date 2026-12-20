@@ -22,4 +22,4 @@ Run it from **Actions → Windows Build & Installer → Run workflow**, or push 
 - The installer is not code-signed yet. A production release needs a trusted code-signing certificate.
 - Do not run build/test commands on untrusted Swift packages: package manifests and plugins can execute code.
 
-See `README_TR.md` inside the source archive for the detailed Turkish project notes.
+Türkçe kullanım notları için [README_TR.md](README_TR.md) dosyasına bakın.
