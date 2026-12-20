@@ -104,6 +104,35 @@ jobs:
         shell: pwsh
         run: .\scripts\Build-Installer.ps1 -Runtime win-x64
 
+      - name: Smoke test published WinUI app startup
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE "artifacts/publish/SwiftCoreStudio.exe"
+          $working = Split-Path -Parent $exe
+          if (-not (Test-Path -LiteralPath $exe)) {
+            throw "Published app executable was not found: $exe"
+          }
+
+          $startedAt = Get-Date
+          $process = Start-Process -FilePath $exe -WorkingDirectory $working -PassThru
+          Start-Sleep -Seconds 10
+          $process.Refresh()
+
+          if ($process.HasExited) {
+            Write-Host "SwiftCore Studio exited during startup. Exit code: $($process.ExitCode)"
+            $events = Get-WinEvent -FilterHashtable @{
+              LogName = "Application"
+              StartTime = $startedAt.AddSeconds(-2)
+            } -ErrorAction SilentlyContinue |
+              Where-Object { $_.Message -match "SwiftCoreStudio|Microsoft.UI.Xaml|WindowsAppRuntime" } |
+              Select-Object -First 8 TimeCreated, Id, ProviderName, Message
+            if ($events) { $events | Format-List | Out-String | Write-Host }
+            throw "WinUI startup smoke test failed."
+          }
+
+          Write-Host "App process remained alive for 10 seconds. Main window handle: $($process.MainWindowHandle)"
+          Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+
       - name: Verify installer output
         shell: pwsh
         run: |
