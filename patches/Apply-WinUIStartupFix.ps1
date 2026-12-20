@@ -11,6 +11,35 @@ if (-not (Test-Path -LiteralPath $appXaml)) {
     throw "WinUI application resource file was not found: $appXaml"
 }
 
+# The application scans files available to the current user and is installed
+# under LocalAppData. It must not require elevation just to launch from Setup.
+$manifest = Join-Path $root 'src\SwiftCoreStudio\app.manifest'
+if (-not (Test-Path -LiteralPath $manifest)) {
+    throw "Application manifest was not found: $manifest"
+}
+$manifestText = [System.IO.File]::ReadAllText($manifest)
+$executionLevelPattern = "(?is)(<requestedExecutionLevel\b[^>]*\blevel\s*=\s*)([""'])([^""']+)([""'])"
+$executionLevelMatches = [regex]::Matches($manifestText, $executionLevelPattern)
+if ($executionLevelMatches.Count -ne 1) {
+    throw "Expected exactly one requestedExecutionLevel element in app.manifest; found $($executionLevelMatches.Count)."
+}
+if ($executionLevelMatches[0].Groups[3].Value -ne 'asInvoker') {
+    $manifestText = [regex]::Replace(
+        $manifestText,
+        $executionLevelPattern,
+        [System.Text.RegularExpressions.MatchEvaluator]{
+            param($match)
+            $match.Groups[1].Value + $match.Groups[2].Value + 'asInvoker' + $match.Groups[4].Value
+        },
+        1
+    )
+    [System.IO.File]::WriteAllText($manifest, $manifestText, [System.Text.UTF8Encoding]::new($false))
+    Write-Host 'Changed application execution level to asInvoker to prevent installer launch error 740.'
+}
+else {
+    Write-Host 'Application already uses asInvoker; no manifest change was needed.'
+}
+
 # Add WinUI's default control resources without replacing the project's
 # existing brushes, styles, merged dictionaries, or theme resources.
 $xaml = [System.IO.File]::ReadAllText($appXaml)
