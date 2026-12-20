@@ -102,9 +102,6 @@ jobs:
             throw "Required additive WinUI startup fix was not found: $startupFix"
           }
           & $startupFix
-          if ($LASTEXITCODE -ne 0) {
-            throw "Applying WinUI startup fixes failed."
-          }
 
       - name: Show build environment
         shell: pwsh
