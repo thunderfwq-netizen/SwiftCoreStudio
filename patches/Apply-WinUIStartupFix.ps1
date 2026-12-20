@@ -112,7 +112,7 @@ if (Test-Path -LiteralPath $installer) {
     foreach ($line in [System.IO.File]::ReadAllLines($installer)) {
         $updatedLine = $line
         $isShortcut = $updatedLine -match '^\s*Name:\s*"\{auto(programs|desktop)\}'
-        $isLaunchEntry = $updatedLine -match '^\s*Filename:\s*"\{app\}\\SwiftCoreStudio\.exe"'
+        $isLaunchEntry = $updatedLine -match '^\s*Filename:\s*".*\{app\}.*\.exe"'
 
         if (($isShortcut -or $isLaunchEntry) -and $updatedLine -notmatch '\bWorkingDir\s*:') {
             $updatedLine = $updatedLine.TrimEnd() + '; WorkingDir: "{app}"'
