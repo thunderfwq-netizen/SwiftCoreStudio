@@ -15,8 +15,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <RootNamespace>SwiftCoreStudio</RootNamespace>
-    <AssemblyName>SwiftCoreStudio</AssemblyName>
-    <ProjectPriFileName>SwiftCoreStudio.pri</ProjectPriFileName>
+    <AssemblyName>t'Custos</AssemblyName>
+    <ProjectPriFileName>t'Custos.pri</ProjectPriFileName>
     <Version>0.1.0</Version>
     <Platforms>x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
@@ -27,7 +27,7 @@
   </ItemGroup>
 
   <!--
-    Unpackaged WinUI 3 builds generate SwiftCoreStudio.pri, but the Windows
+    Unpackaged WinUI 3 builds generate t'Custos.pri, but the Windows
     App SDK currently does not add that project PRI to dotnet publish output.
     Wire the generated file into the publish item list explicitly.
   -->
