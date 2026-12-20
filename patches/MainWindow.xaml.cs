@@ -50,36 +50,43 @@ public sealed partial class MainWindow : Window
 
         if (!Directory.Exists(legacyRoot)) return;
 
-        // Move legacy user data without overwriting files already created by t'Custos.
-        Directory.CreateDirectory(brandedRoot);
-        foreach (var directory in Directory.EnumerateDirectories(legacyRoot, "*", SearchOption.AllDirectories)
-                     .OrderBy(path => path.Length))
+        try
         {
-            var relative = Path.GetRelativePath(legacyRoot, directory);
-            Directory.CreateDirectory(Path.Combine(brandedRoot, relative));
-        }
+            // Move legacy user data without overwriting files already created by t'Custos.
+            Directory.CreateDirectory(brandedRoot);
+            foreach (var directory in Directory.EnumerateDirectories(legacyRoot, "*", SearchOption.AllDirectories)
+                         .OrderBy(path => path.Length))
+            {
+                var relative = Path.GetRelativePath(legacyRoot, directory);
+                Directory.CreateDirectory(Path.Combine(brandedRoot, relative));
+            }
 
-        foreach (var sourceFile in Directory.EnumerateFiles(legacyRoot, "*", SearchOption.AllDirectories))
+            foreach (var sourceFile in Directory.EnumerateFiles(legacyRoot, "*", SearchOption.AllDirectories))
+            {
+                var relative = Path.GetRelativePath(legacyRoot, sourceFile);
+                var destinationFile = Path.Combine(brandedRoot, relative);
+                if (File.Exists(destinationFile)) continue;
+
+                var destinationDirectory = Path.GetDirectoryName(destinationFile);
+                if (!string.IsNullOrEmpty(destinationDirectory))
+                    Directory.CreateDirectory(destinationDirectory);
+                File.Move(sourceFile, destinationFile);
+            }
+
+            foreach (var directory in Directory.EnumerateDirectories(legacyRoot, "*", SearchOption.AllDirectories)
+                         .OrderByDescending(path => path.Length))
+            {
+                if (!Directory.EnumerateFileSystemEntries(directory).Any())
+                    Directory.Delete(directory);
+            }
+
+            if (!Directory.EnumerateFileSystemEntries(legacyRoot).Any())
+                Directory.Delete(legacyRoot);
+        }
+        catch
         {
-            var relative = Path.GetRelativePath(legacyRoot, sourceFile);
-            var destinationFile = Path.Combine(brandedRoot, relative);
-            if (File.Exists(destinationFile)) continue;
-
-            var destinationDirectory = Path.GetDirectoryName(destinationFile);
-            if (!string.IsNullOrEmpty(destinationDirectory))
-                Directory.CreateDirectory(destinationDirectory);
-            File.Move(sourceFile, destinationFile);
+            // A migration issue must not prevent startup. Remaining files stay in the legacy folder.
         }
-
-        foreach (var directory in Directory.EnumerateDirectories(legacyRoot, "*", SearchOption.AllDirectories)
-                     .OrderByDescending(path => path.Length))
-        {
-            if (!Directory.EnumerateFileSystemEntries(directory).Any())
-                Directory.Delete(directory);
-        }
-
-        if (!Directory.EnumerateFileSystemEntries(legacyRoot).Any())
-            Directory.Delete(legacyRoot);
     }
 
     private void TrySetWindowSize(int width, int height)
