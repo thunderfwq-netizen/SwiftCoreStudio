@@ -1,4 +1,4 @@
-name: Windows Build & Installer
+name: "t'Custos | Windows Build & Installer"
 
 on:
   push:
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   build-win-x64:
-    name: Build Windows x64 installer
+    name: Build t'Custos Windows x64 installer
     runs-on: windows-latest
     timeout-minutes: 45
 
@@ -110,6 +110,10 @@ jobs:
             @{
               Source = "patches/AnalysisFinding.cs"
               Target = "src/SwiftCoreStudio/Models/AnalysisFinding.cs"
+            },
+            @{
+              Source = "patches/SwiftCoreStudio.iss"
+              Target = "installer/SwiftCoreStudio.iss"
             }
           )
 
@@ -156,17 +160,17 @@ jobs:
       - name: Smoke test published WinUI app startup
         shell: pwsh
         run: |
-          $exe = Join-Path $env:GITHUB_WORKSPACE "artifacts/publish/SwiftCoreStudio.exe"
+          $exe = Join-Path $env:GITHUB_WORKSPACE "artifacts/publish/t'Custos.exe"
           $working = Split-Path -Parent $exe
           if (-not (Test-Path -LiteralPath $exe)) {
             throw "Published app executable was not found: $exe"
           }
 
           $requiredFiles = @(
-            "SwiftCoreStudio.exe",
-            "SwiftCoreStudio.dll",
+            "t'Custos.exe",
+            "t'Custos.dll",
             "Microsoft.UI.Xaml.dll",
-            "SwiftCoreStudio.pri"
+            "t'Custos.pri"
           )
           $missingFiles = @($requiredFiles | Where-Object {
             -not (Test-Path -LiteralPath (Join-Path $working $_))
@@ -186,10 +190,10 @@ jobs:
             throw "Windows SDK mt.exe was not found; cannot verify the embedded application manifest."
           }
 
-          $embeddedManifest = Join-Path $env:RUNNER_TEMP "SwiftCoreStudio.embedded.manifest"
+          $embeddedManifest = Join-Path $env:RUNNER_TEMP "t'Custos.embedded.manifest"
           & $mt.FullName "-inputresource:$exe;#1" "-out:$embeddedManifest"
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $embeddedManifest)) {
-            throw "Could not extract the application manifest from SwiftCoreStudio.exe."
+            throw "Could not extract the application manifest from t'Custos.exe."
           }
 
           [xml]$embeddedXml = Get-Content -LiteralPath $embeddedManifest -Raw
@@ -206,15 +210,15 @@ jobs:
           $process.Refresh()
 
           if ($process.HasExited) {
-            Write-Host "SwiftCore Studio exited during startup. Exit code: $($process.ExitCode)"
+            Write-Host "t'Custos exited during startup. Exit code: $($process.ExitCode)"
             $events = Get-WinEvent -FilterHashtable @{
               LogName = "Application"
               StartTime = $startedAt.AddSeconds(-2)
             } -ErrorAction SilentlyContinue |
-              Where-Object { $_.Message -match "SwiftCoreStudio|Microsoft.UI.Xaml|WindowsAppRuntime" } |
+              Where-Object { $_.Message -match "t'Custos|Microsoft.UI.Xaml|WindowsAppRuntime" } |
               Select-Object -First 8 TimeCreated, Id, ProviderName, Message
             if ($events) { $events | Format-List | Out-String | Write-Host }
-            $crashLog = Join-Path $env:LOCALAPPDATA "SwiftCoreStudio/startup-crash.log"
+            $crashLog = Join-Path $env:LOCALAPPDATA "t'Custos/startup-crash.log"
             if (Test-Path -LiteralPath $crashLog) {
               Write-Host "=== startup-crash.log ==="
               Get-Content -LiteralPath $crashLog -Raw | Write-Host
@@ -228,7 +232,7 @@ jobs:
       - name: Verify installer output
         shell: pwsh
         run: |
-          $setup = Join-Path $env:GITHUB_WORKSPACE "artifacts/SwiftCoreStudioSetup.exe"
+          $setup = Join-Path $env:GITHUB_WORKSPACE "artifacts/t'Custos-Setup.exe"
           if (-not (Test-Path -LiteralPath $setup)) {
             throw "Installer was not produced: $setup"
           }
@@ -245,9 +249,9 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SwiftCoreStudioSetup-win-x64
+          name: t'Custos-Setup-win-x64
           path: |
-            artifacts/SwiftCoreStudioSetup.exe
+            artifacts/t'Custos-Setup.exe
             artifacts/SHA256.txt
           if-no-files-found: error
           retention-days: 14
