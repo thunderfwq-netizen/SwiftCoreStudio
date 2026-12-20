@@ -6,6 +6,7 @@ on:
     paths:
       - "payload/**"
       - "patches/**"
+      - "branding/**"
       - ".github/workflows/windows-build.yml"
       - "README.md"
   workflow_dispatch:
@@ -97,7 +98,11 @@ jobs:
           Copy-Item -LiteralPath $buildPatch -Destination $buildTarget -Force
           Write-Host "Applied WinUI self-contained deployment and publish configuration fixes."
 
-          # Apply the Turkish-first workspace UI and project import workflow.
+          # Place the official t'Custos brand assets into the WinUI project.
+          $assetsDirectory = Join-Path $env:GITHUB_WORKSPACE "src/SwiftCoreStudio/Assets"
+          New-Item -ItemType Directory -Path $assetsDirectory -Force | Out-Null
+
+          # Apply the Turkish-first workspace UI, import workflow and logo.
           $uiPatches = @(
             @{
               Source = "patches/MainWindow.xaml"
@@ -114,6 +119,14 @@ jobs:
             @{
               Source = "patches/SwiftCoreStudio.iss"
               Target = "installer/SwiftCoreStudio.iss"
+            },
+            @{
+              Source = "branding/tcustos-logo.png"
+              Target = "src/SwiftCoreStudio/Assets/tcustos-logo.png"
+            },
+            @{
+              Source = "branding/tcustos.ico"
+              Target = "src/SwiftCoreStudio/Assets/tcustos.ico"
             }
           )
 
@@ -170,7 +183,9 @@ jobs:
             "t'Custos.exe",
             "t'Custos.dll",
             "Microsoft.UI.Xaml.dll",
-            "t'Custos.pri"
+            "t'Custos.pri",
+            "Assets/tcustos-logo.png",
+            "Assets/tcustos.ico"
           )
           $missingFiles = @($requiredFiles | Where-Object {
             -not (Test-Path -LiteralPath (Join-Path $working $_))
