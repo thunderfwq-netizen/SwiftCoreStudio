@@ -1,0 +1,30 @@
+name: Retrieve t'Custos logo source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/logo-source-fetch.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-logo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download supplied logo
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 \
+            --user-agent "Mozilla/5.0" \
+            "https://i.postimg.cc/76r60Ynv/Gemini-Generated-Image-a149bc71875505b5.png" \
+            --output tcustos-logo.png
+          file tcustos-logo.png
+          test -s tcustos-logo.png
+      - name: Upload logo source
+        uses: actions/upload-artifact@v4
+        with:
+          name: tcustos-logo-source
+          path: tcustos-logo.png
+          retention-days: 1
