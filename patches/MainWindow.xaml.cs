@@ -33,12 +33,53 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        MigrateLegacyDataDirectory();
         Title = "t'Custos";
         FindingsList.ItemsSource = _findings;
         ToolsList.ItemsSource = Array.Empty<ToolStatus>();
         TrySetWindowSize(1440, 900);
         NavigateTo("Dashboard");
         DispatcherQueue.TryEnqueue(async () => await InspectToolsAsync());
+    }
+
+    private static void MigrateLegacyDataDirectory()
+    {
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var legacyRoot = Path.Combine(localAppData, "SwiftCoreStudio");
+        var brandedRoot = Path.Combine(localAppData, "t'Custos");
+
+        if (!Directory.Exists(legacyRoot)) return;
+
+        // Move legacy user data without overwriting files already created by t'Custos.
+        Directory.CreateDirectory(brandedRoot);
+        foreach (var directory in Directory.EnumerateDirectories(legacyRoot, "*", SearchOption.AllDirectories)
+                     .OrderBy(path => path.Length))
+        {
+            var relative = Path.GetRelativePath(legacyRoot, directory);
+            Directory.CreateDirectory(Path.Combine(brandedRoot, relative));
+        }
+
+        foreach (var sourceFile in Directory.EnumerateFiles(legacyRoot, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(legacyRoot, sourceFile);
+            var destinationFile = Path.Combine(brandedRoot, relative);
+            if (File.Exists(destinationFile)) continue;
+
+            var destinationDirectory = Path.GetDirectoryName(destinationFile);
+            if (!string.IsNullOrEmpty(destinationDirectory))
+                Directory.CreateDirectory(destinationDirectory);
+            File.Move(sourceFile, destinationFile);
+        }
+
+        foreach (var directory in Directory.EnumerateDirectories(legacyRoot, "*", SearchOption.AllDirectories)
+                     .OrderByDescending(path => path.Length))
+        {
+            if (!Directory.EnumerateFileSystemEntries(directory).Any())
+                Directory.Delete(directory);
+        }
+
+        if (!Directory.EnumerateFileSystemEntries(legacyRoot).Any())
+            Directory.Delete(legacyRoot);
     }
 
     private void TrySetWindowSize(int width, int height)
