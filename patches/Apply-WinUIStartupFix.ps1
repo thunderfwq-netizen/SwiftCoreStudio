@@ -92,11 +92,18 @@ using System;
 using System.IO;
 using System.Text;
 using System.Runtime.CompilerServices;
+using Microsoft.UI.Xaml;
 
 namespace SwiftCoreStudio;
 
 internal static class StartupDiagnostics
 {
+    internal static void Attach(Application application)
+    {
+        application.UnhandledException += (_, args) =>
+            Write("Application.UnhandledException", args.Exception?.ToString());
+    }
+
     [ModuleInitializer]
     internal static void Initialize()
     {
@@ -133,6 +140,57 @@ internal static class StartupDiagnostics
 }
 '@
 [System.IO.File]::WriteAllText($diagnostics, $diagnosticsSource, [System.Text.UTF8Encoding]::new($false))
+
+# Attach diagnostics to WinUI's own exception channel without replacing the
+# existing App class or changing its window startup behaviour.
+$appCodePath = Join-Path $root 'src\SwiftCoreStudio\App.xaml.cs'
+if (-not (Test-Path -LiteralPath $appCodePath)) {
+    throw "Application code-behind was not found: $appCodePath"
+}
+$appCode = [System.IO.File]::ReadAllText($appCodePath)
+if ($appCode -notmatch 'StartupDiagnostics\.Attach\(this\)') {
+    $initializePattern = '(?m)^(?<indent>[ \t]*)InitializeComponent\(\);[ \t]*# Keep the installer changes additive: preserve its AppId, language, icon,
+# tasks, compression settings, and all existing installation behaviour.
+if (Test-Path -LiteralPath $installer) {
+    $lines = [System.Collections.Generic.List[string]]::new()
+    foreach ($line in [System.IO.File]::ReadAllLines($installer)) {
+        $updatedLine = $line
+        $isShortcut = $updatedLine -match '^\s*Name:\s*"\{auto(programs|desktop)\}'
+        $isLaunchEntry = $updatedLine -match '^\s*Filename:\s*".*\{app\}'
+
+        if (($isShortcut -or $isLaunchEntry) -and $updatedLine -notmatch '\bWorkingDir\s*:') {
+            $updatedLine = $updatedLine.TrimEnd() + '; WorkingDir: "{app}"'
+        }
+        $lines.Add($updatedLine)
+    }
+    [System.IO.File]::WriteAllLines($installer, $lines, [System.Text.UTF8Encoding]::new($false))
+    Write-Host 'Verified installer shortcuts and post-install launch working directories.'
+}
+else {
+    Write-Warning "Installer script was not found at $installer; working-directory adjustment was skipped."
+}
+
+Write-Host 'WinUI startup fixes applied without replacing the existing App.xaml.cs or installer configuration.'
+
+    $initializeMatches = [regex]::Matches($appCode, $initializePattern)
+    if ($initializeMatches.Count -ne 1) {
+        throw "Expected exactly one InitializeComponent call in App.xaml.cs; found $($initializeMatches.Count)."
+    }
+    $appCode = [regex]::Replace(
+        $appCode,
+        $initializePattern,
+        [System.Text.RegularExpressions.MatchEvaluator]{
+            param($match)
+            $match.Value + [Environment]::NewLine + $match.Groups['indent'].Value + 'StartupDiagnostics.Attach(this);'
+        },
+        1
+    )
+    [System.IO.File]::WriteAllText($appCodePath, $appCode, [System.Text.UTF8Encoding]::new($false))
+    Write-Host 'Attached WinUI unhandled-exception diagnostics to the existing App constructor.'
+}
+else {
+    Write-Host 'WinUI unhandled-exception diagnostics are already attached.'
+}
 
 # Keep the installer changes additive: preserve its AppId, language, icon,
 # tasks, compression settings, and all existing installation behaviour.
