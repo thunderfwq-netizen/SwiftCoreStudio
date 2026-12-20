@@ -1,8 +1,8 @@
-# SWIFTCORE STUDIO
+# t'Custos
 
 **Windows 11 Swift Analysis & Quality Workspace — Preview 0.1.1**
 
-This private repository contains the source snapshot and Windows CI pipeline for SwiftCore Studio.
+This private repository contains the source snapshot and Windows CI pipeline for t'Custos.
 
 ## Build
 
@@ -11,7 +11,7 @@ The `Windows Build & Installer` GitHub Actions workflow:
 2. Extracts the source snapshot.
 3. Publishes the WinUI 3 app for Windows x64.
 4. Packages the published app with Inno Setup.
-5. Uploads `SwiftCoreStudioSetup.exe` as a workflow artifact.
+5. Uploads `t'Custos-Setup.exe` as a workflow artifact.
 
 Run it from **Actions → Windows Build & Installer → Run workflow**, or push a new source snapshot.
 
