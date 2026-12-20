@@ -1,0 +1,217 @@
+<Window
+    x:Class="SwiftCoreStudio.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="SwiftCore Studio">
+    <Grid Background="#0B1020">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="244" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation -->
+        <Border Grid.Column="0" Background="#101827" BorderBrush="#202D40" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="20,24,16,28">
+                    <Border Width="42" Height="42" CornerRadius="13" Background="#6478F5">
+                        <TextBlock Text="S" FontSize="25" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="SwiftCore" FontSize="17" FontWeight="SemiBold" Foreground="#F4F7FC" />
+                        <TextBlock Text="STUDIO" FontSize="10" FontWeight="SemiBold" CharacterSpacing="160" Foreground="#8292AE" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Margin="14,0,14,0" Spacing="7">
+                    <TextBlock Text="ÇALIŞMA ALANI" FontSize="10" FontWeight="SemiBold" CharacterSpacing="110" Foreground="#74839C" Margin="10,0,0,7" />
+                    <Button x:Name="NavDashboard" Tag="Dashboard" Click="Navigate_Click" HorizontalContentAlignment="Left" Background="#25334B" Foreground="#FFFFFF" BorderThickness="0" Padding="12,11" CornerRadius="9">
+                        <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE80F;" FontSize="16"/><TextBlock Text="Genel bakış" FontSize="13"/></StackPanel>
+                    </Button>
+                    <Button x:Name="NavAnalysis" Tag="Analysis" Click="Navigate_Click" HorizontalContentAlignment="Left" Background="Transparent" Foreground="#B2BED0" BorderThickness="0" Padding="12,11" CornerRadius="9">
+                        <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE9D9;" FontSize="16"/><TextBlock Text="Kod analizi" FontSize="13"/></StackPanel>
+                    </Button>
+                    <Button x:Name="NavTestLab" Tag="TestLab" Click="Navigate_Click" HorizontalContentAlignment="Left" Background="Transparent" Foreground="#B2BED0" BorderThickness="0" Padding="12,11" CornerRadius="9">
+                        <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE1D6;" FontSize="16"/><TextBlock Text="Testler" FontSize="13"/></StackPanel>
+                    </Button>
+                    <Button x:Name="NavReports" Tag="Reports" Click="Navigate_Click" HorizontalContentAlignment="Left" Background="Transparent" Foreground="#B2BED0" BorderThickness="0" Padding="12,11" CornerRadius="9">
+                        <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE9D2;" FontSize="16"/><TextBlock Text="Raporlar" FontSize="13"/></StackPanel>
+                    </Button>
+
+                    <TextBlock Text="UYGULAMA" FontSize="10" FontWeight="SemiBold" CharacterSpacing="110" Foreground="#74839C" Margin="10,22,0,7" />
+                    <Button x:Name="NavSettings" Tag="Settings" Click="Navigate_Click" HorizontalContentAlignment="Left" Background="Transparent" Foreground="#B2BED0" BorderThickness="0" Padding="12,11" CornerRadius="9">
+                        <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE713;" FontSize="16"/><TextBlock Text="Geliştirme ortamı" FontSize="13"/></StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <Border Grid.Row="2" Background="#172438" BorderBrush="#283A54" BorderThickness="1" CornerRadius="12" Padding="13" Margin="14,16,14,18">
+                    <StackPanel Spacing="7">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Ellipse Width="8" Height="8" Fill="#46C99A" VerticalAlignment="Center" />
+                            <TextBlock Text="CİHAZINIZDA ÇALIŞIR" FontSize="9" FontWeight="SemiBold" CharacterSpacing="65" Foreground="#B8C7DA" />
+                        </StackPanel>
+                        <TextBlock Text="Kod dosyalarınız bilgisayarınızda kalır. Analiz için sunucuya yüklenmez." FontSize="11" Foreground="#D4DEEC" TextWrapping="Wrap" LineHeight="17" />
+                        <TextBlock Text="Windows sürümü · Önizleme" FontSize="10" Foreground="#8495AE" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Main workspace -->
+        <Grid Grid.Column="1" Margin="28,22,28,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock x:Name="PageEyebrow" Text="PROJE ALANI" Foreground="#8293AD" FontSize="10" FontWeight="SemiBold" CharacterSpacing="110" />
+                    <TextBlock x:Name="PageTitle" Text="Genel bakış" Foreground="#F2F5FB" FontSize="27" FontWeight="SemiBold" />
+                    <TextBlock x:Name="ProjectSubtitle" Text="Swift projenizi ekleyin; analiz ve test işlemlerine kolayca başlayın." Foreground="#A3B1C5" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                    <Button Click="InspectTools_Click" Background="#172438" BorderBrush="#2B3B53" BorderThickness="1" Foreground="#D9E3F0" Padding="12,9" CornerRadius="9">
+                        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE90F;" FontSize="14"/><TextBlock Text="Araçları denetle" FontSize="12"/></StackPanel>
+                    </Button>
+                    <Button Click="ChooseFolder_Click" Background="#6578F4" BorderThickness="0" Foreground="White" Padding="14,9" CornerRadius="9">
+                        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8B7;" FontSize="14"/><TextBlock Text="Proje aç" FontSize="12" FontWeight="SemiBold"/></StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Dashboard -->
+            <ScrollViewer x:Name="DashboardPage" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="18">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="12" Padding="15">
+                            <StackPanel Spacing="6"><TextBlock Text="SWIFT DOSYASI" FontSize="10" Foreground="#91A2BA"/><TextBlock x:Name="MetricFiles" Text="—" FontSize="27" FontWeight="SemiBold" Foreground="#F4F6FC"/><TextBlock Text="Taranan dosya" FontSize="10" Foreground="#8292A9"/></StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="12" Padding="15">
+                            <StackPanel Spacing="6"><TextBlock Text="TOPLAM BULGU" FontSize="10" Foreground="#91A2BA"/><TextBlock x:Name="MetricFindings" Text="—" FontSize="27" FontWeight="SemiBold" Foreground="#F4F6FC"/><TextBlock Text="Son analiz" FontSize="10" Foreground="#8292A9"/></StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="12" Padding="15">
+                            <StackPanel Spacing="6"><TextBlock Text="KALİTE GÖSTERGESİ" FontSize="10" Foreground="#91A2BA"/><TextBlock x:Name="MetricScore" Text="—" FontSize="27" FontWeight="SemiBold" Foreground="#AEB9FF"/><TextBlock Text="Sezgisel puan · 100 üzerinden" FontSize="10" Foreground="#8292A9"/></StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="12" Padding="15">
+                            <StackPanel Spacing="6"><TextBlock Text="SON ANALİZ" FontSize="10" Foreground="#91A2BA"/><TextBlock x:Name="MetricLastScan" Text="—" FontSize="23" FontWeight="SemiBold" Foreground="#F4F6FC"/><TextBlock Text="Yerel saat" FontSize="10" Foreground="#8292A9"/></StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+                        <Border x:Name="ImportDropZone" Grid.Column="0" AllowDrop="True" DragOver="ProjectDrop_DragOver" Drop="ProjectDrop_Drop" Background="#17243A" BorderBrush="#3B4C6A" BorderThickness="1" CornerRadius="16" Padding="21">
+                            <StackPanel Spacing="13">
+                                <StackPanel Orientation="Horizontal" Spacing="9">
+                                    <Border Background="#293C65" CornerRadius="8" Width="34" Height="34"><FontIcon Glyph="&#xE8B7;" Foreground="#C5CEFF" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                    <StackPanel VerticalAlignment="Center" Spacing="2"><TextBlock Text="PROJE EKLE" FontSize="10" FontWeight="SemiBold" CharacterSpacing="90" Foreground="#B7C4DA"/><TextBlock Text="Çalışmaya başlamak için projenizi seçin" FontSize="17" FontWeight="SemiBold" Foreground="#F4F6FC"/></StackPanel>
+                                </StackPanel>
+                                <TextBlock Text="Proje klasörünü, ZIP arşivini veya Swift kaynak dosyalarınızı ekleyin. Dosyalarınız bu bilgisayarda işlenir." FontSize="12" Foreground="#A9B8CD" TextWrapping="Wrap" MaxWidth="680" />
+                                <Border Background="#101B2C" BorderBrush="#3A4D6D" BorderThickness="1" CornerRadius="10" Padding="12">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="ProjectNameText" Text="Henüz bir proje seçilmedi" Foreground="#F0F4FB" FontSize="13" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="ProjectPathText" Text="Klasör, ZIP veya .swift dosyası ekleyebilirsiniz." Foreground="#91A2BA" FontSize="10" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Click="ChooseFolder_Click" Background="#6578F4" BorderThickness="0" Foreground="White" Padding="13,9" CornerRadius="8"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE8B7;"/><TextBlock Text="Klasör seç" FontSize="12"/></StackPanel></Button>
+                                    <Button Click="ImportZip_Click" Background="#26364E" BorderBrush="#3A4B65" BorderThickness="1" Foreground="#E2E9F4" Padding="13,9" CornerRadius="8"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE8B0;"/><TextBlock Text="ZIP içe aktar" FontSize="12"/></StackPanel></Button>
+                                    <Button Click="ImportSwiftFiles_Click" Background="#26364E" BorderBrush="#3A4B65" BorderThickness="1" Foreground="#E2E9F4" Padding="13,9" CornerRadius="8"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE8A5;"/><TextBlock Text="Swift dosyaları ekle" FontSize="12"/></StackPanel></Button>
+                                    <Button x:Name="AnalyzeButton" Click="RunAnalysis_Click" IsEnabled="False" Background="#168A70" BorderThickness="0" Foreground="White" Padding="13,9" CornerRadius="8"><StackPanel Orientation="Horizontal" Spacing="7"><FontIcon Glyph="&#xE9D9;"/><TextBlock Text="Analizi başlat" FontSize="12" FontWeight="SemiBold"/></StackPanel></Button>
+                                </StackPanel>
+                                <TextBlock Text="İpucu: Dosyalarınızı bu alana sürükleyip bırakarak da ekleyebilirsiniz." FontSize="10" Foreground="#8194AF" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="16" Padding="19">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="GELİŞTİRME ORTAMI" FontSize="10" FontWeight="SemiBold" CharacterSpacing="90" Foreground="#91A2BA" />
+                                <TextBlock Text="Gerekli araçların durumu" FontSize="16" FontWeight="SemiBold" Foreground="#F1F5FB" />
+                                <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Swift" Foreground="#DDE5F1" FontSize="12"/><TextBlock x:Name="SwiftStatusText" Grid.Column="1" Text="Kontrol edilmedi" Foreground="#E6C27E" FontSize="11"/></Grid>
+                                <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="SwiftLint" Foreground="#DDE5F1" FontSize="12"/><TextBlock x:Name="LintStatusText" Grid.Column="1" Text="Kontrol edilmedi" Foreground="#E6C27E" FontSize="11"/></Grid>
+                                <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Git" Foreground="#DDE5F1" FontSize="12"/><TextBlock x:Name="GitStatusText" Grid.Column="1" Text="Kontrol edilmedi" Foreground="#E6C27E" FontSize="11"/></Grid>
+                                <Border Height="1" Background="#2A3A52" Margin="0,2" />
+                                <TextBlock Text="Windows sürümü Swift Package ve kaynak kod analizini destekler. iOS uygulamasını Xcode ile derlemek için Mac gerekir." Foreground="#91A2BA" FontSize="11" TextWrapping="Wrap" LineHeight="17" />
+                                <Button Click="GoToSettings_Click" HorizontalAlignment="Left" Background="Transparent" BorderThickness="0" Foreground="#B6C2FF" Padding="0,4"><TextBlock Text="Ortam ayarlarını aç  →" FontSize="11"/></Button>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="13" Padding="17">
+                            <StackPanel Spacing="8"><TextBlock Text="SON ETKİNLİK" FontSize="10" FontWeight="SemiBold" CharacterSpacing="90" Foreground="#91A2BA"/><TextBlock x:Name="ActivityText" Text="Henüz analiz yapılmadı. Bir proje ekleyerek başlayın." Foreground="#CAD5E4" FontSize="12" TextWrapping="Wrap" LineHeight="18"/></StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="13" Padding="17">
+                            <StackPanel Spacing="8"><TextBlock Text="HIZLI ERİŞİM" FontSize="10" FontWeight="SemiBold" CharacterSpacing="90" Foreground="#91A2BA"/><Button Click="RunAnalysis_Click" HorizontalContentAlignment="Left" Background="#202E45" Foreground="#E5ECF7" BorderThickness="0" Padding="10,8" CornerRadius="8"><StackPanel Orientation="Horizontal" Spacing="9"><FontIcon Glyph="&#xE9D9;"/><TextBlock Text="Kod analizine git" FontSize="11"/></StackPanel></Button><Button Click="GoToTestLab_Click" HorizontalContentAlignment="Left" Background="#202E45" Foreground="#E5ECF7" BorderThickness="0" Padding="10,8" CornerRadius="8"><StackPanel Orientation="Horizontal" Spacing="9"><FontIcon Glyph="&#xE1D6;"/><TextBlock Text="Testleri görüntüle" FontSize="11"/></StackPanel></Button></StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Analysis -->
+            <Grid x:Name="AnalysisPage" Grid.Row="1" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <Border Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,13">
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Spacing="4"><TextBlock Text="KOD ANALİZİ" Foreground="#91A2BA" FontSize="10" FontWeight="SemiBold" CharacterSpacing="90"/><TextBlock x:Name="AnalysisProjectText" Text="Henüz proje seçilmedi" Foreground="#F1F5FB" FontSize="15" FontWeight="SemiBold"/></StackPanel><Button Grid.Column="1" Click="RunAnalysis_Click" Background="#6578F4" Foreground="White" BorderThickness="0" Padding="14,9" CornerRadius="8"><TextBlock Text="Analizi çalıştır" FontSize="12"/></Button></Grid>
+                </Border>
+                <Grid Grid.Row="1" Margin="0,0,0,11">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBlock x:Name="FindingCountText" Text="0 bulgu" Foreground="#B7C4D7" FontSize="11" VerticalAlignment="Center" Margin="0,0,18,0"/><TextBlock x:Name="CriticalCountText" Grid.Column="1" Text="Kritik 0" Foreground="#FF9BAE" FontSize="11" VerticalAlignment="Center" Margin="0,0,18,0"/><TextBlock x:Name="HighCountText" Grid.Column="2" Text="Yüksek 0" Foreground="#FFBE92" FontSize="11" VerticalAlignment="Center" Margin="0,0,18,0"/><TextBlock x:Name="MediumCountText" Grid.Column="3" Text="Orta 0" Foreground="#F0D18C" FontSize="11" VerticalAlignment="Center"/><ProgressRing x:Name="AnalysisProgress" Grid.Column="4" IsActive="False" Width="18" Height="18" HorizontalAlignment="Right"/>
+                </Grid>
+                <Border Grid.Row="2" Background="#111A28" BorderBrush="#27374F" BorderThickness="1" CornerRadius="12" Padding="9">
+                    <ListView x:Name="FindingsList" Background="Transparent" BorderThickness="0" SelectionMode="None">
+                        <ListView.ItemTemplate><DataTemplate><Border Background="#172437" CornerRadius="9" Padding="10" Margin="2,3"><Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="82"/><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions><Border Background="#2B3B50" CornerRadius="6" Padding="7,4" VerticalAlignment="Top"><TextBlock Text="{Binding SeverityLabel}" FontSize="10" Foreground="#F0F4FA" HorizontalAlignment="Center"/></Border><StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="#EAF0F8"/><TextBlock Text="{Binding Description}" FontSize="11" Foreground="#A6B5C9" TextWrapping="Wrap"/><TextBlock Text="{Binding Recommendation}" FontSize="11" Foreground="#B8C4FF" TextWrapping="Wrap"/></StackPanel><TextBlock Grid.Column="2" Text="{Binding Location}" FontSize="10" Foreground="#91A2BA" TextTrimming="CharacterEllipsis" VerticalAlignment="Top"/></Grid></Border></DataTemplate></ListView.ItemTemplate>
+                    </ListView>
+                </Border>
+            </Grid>
+
+            <!-- Tests -->
+            <Grid x:Name="TestLabPage" Grid.Row="1" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <Border Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="13" Padding="19" Margin="0,0,0,13">
+                    <StackPanel Spacing="10"><TextBlock Text="SWIFT PACKAGE TESTLERİ" Foreground="#91A2BA" FontSize="10" FontWeight="SemiBold" CharacterSpacing="90"/><TextBlock Text="Testlerinizi tek yerden çalıştırın" Foreground="#F2F5FB" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Package.swift içeren projelerde swift test komutu çalıştırılır. iOS Simulator ve Xcode tabanlı testler için macOS ve Xcode gerekir." Foreground="#A7B5C9" FontSize="12" TextWrapping="Wrap" LineHeight="18"/><Button Click="RunTests_Click" Background="#168A70" Foreground="White" BorderThickness="0" Padding="14,9" HorizontalAlignment="Left" CornerRadius="8"><StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE1D6;"/><TextBlock Text="Testleri çalıştır" FontSize="12"/></StackPanel></Button></StackPanel>
+                </Border>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" Margin="0,0,0,10"><TextBlock x:Name="TestStatusText" Text="Hazır · Önce bir Swift projesi ekleyin" Foreground="#A7B5C9" FontSize="11"/><ProgressRing x:Name="TestProgress" IsActive="False" Width="18" Height="18"/></StackPanel>
+                <Border Grid.Row="2" Background="#0E1623" BorderBrush="#27374F" BorderThickness="1" CornerRadius="12" Padding="14"><ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="TestOutputText" Text="Test çıktısı burada görüntülenir." FontFamily="Cascadia Code" FontSize="11" Foreground="#B7C7DD" TextWrapping="Wrap"/></ScrollViewer></Border>
+            </Grid>
+
+            <!-- Reports -->
+            <Grid x:Name="ReportsPage" Grid.Row="1" Visibility="Collapsed">
+                <StackPanel Spacing="15">
+                    <Border Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="13" Padding="19"><StackPanel Spacing="7"><TextBlock Text="RAPOR MERKEZİ" Foreground="#91A2BA" FontSize="10" FontWeight="SemiBold" CharacterSpacing="90"/><TextBlock Text="Analiz sonuçlarını dışa aktarın" Foreground="#F2F5FB" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Raporlar bilgisayarınızdaki SwiftCoreStudio/Raporlar klasörüne kaydedilir. HTML raporunu tarayıcıda açabilir, JSON dosyasını başka araçlarda kullanabilirsiniz." Foreground="#A7B5C9" FontSize="12" TextWrapping="Wrap" LineHeight="18"/></StackPanel></Border>
+                    <Grid ColumnSpacing="11"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Click="ExportHtml_Click" Background="#202E45" Foreground="#E7EDF7" BorderBrush="#33465F" BorderThickness="1" Padding="15" CornerRadius="10"><StackPanel Spacing="7"><FontIcon Glyph="&#xE8A5;" FontSize="23"/><TextBlock Text="HTML raporu" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Okunabilir görsel rapor" FontSize="10" Foreground="#91A2BA"/></StackPanel></Button>
+                        <Button Grid.Column="1" Click="ExportJson_Click" Background="#202E45" Foreground="#E7EDF7" BorderBrush="#33465F" BorderThickness="1" Padding="15" CornerRadius="10"><StackPanel Spacing="7"><FontIcon Glyph="&#xE943;" FontSize="23"/><TextBlock Text="JSON verisi" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Yapılandırılmış analiz verisi" FontSize="10" Foreground="#91A2BA"/></StackPanel></Button>
+                        <Button Grid.Column="2" Click="OpenReportsFolder_Click" Background="#202E45" Foreground="#E7EDF7" BorderBrush="#33465F" BorderThickness="1" Padding="15" CornerRadius="10"><StackPanel Spacing="7"><FontIcon Glyph="&#xE8B7;" FontSize="23"/><TextBlock Text="Rapor klasörü" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Kaydedilen raporları görüntüle" FontSize="10" Foreground="#91A2BA"/></StackPanel></Button>
+                    </Grid>
+                    <TextBlock x:Name="ReportStatusText" Text="Önce bir analiz tamamlayın. Sonra raporunuzu HTML veya JSON olarak kaydedebilirsiniz." Foreground="#91A2BA" FontSize="11" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Settings -->
+            <Grid x:Name="SettingsPage" Grid.Row="1" Visibility="Collapsed">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Spacing="14">
+                    <Border Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="13" Padding="19"><StackPanel Spacing="9"><TextBlock Text="SWIFT GELİŞTİRME ORTAMI" Foreground="#91A2BA" FontSize="10" FontWeight="SemiBold" CharacterSpacing="90"/><TextBlock Text="Gerekli araçları kontrol edin" Foreground="#F2F5FB" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Swift komut satırı araçları ve SwiftLint burada denetlenir. Eksik bileşenleri hazırlamak için kurulum düğmesini kullanabilirsiniz. Kurulum birkaç GB veri indirebilir ve Windows izin pencereleri açabilir." Foreground="#A7B5C9" FontSize="12" TextWrapping="Wrap" LineHeight="18"/><StackPanel Orientation="Horizontal" Spacing="9"><Button Click="InstallSwift_Click" Background="#6578F4" Foreground="White" BorderThickness="0" Padding="14,9" CornerRadius="8"><TextBlock Text="Swift ortamını hazırla" FontSize="12"/></Button><Button Click="InspectTools_Click" Background="#202E45" Foreground="#DCE5F3" BorderBrush="#344761" BorderThickness="1" Padding="14,9" CornerRadius="8"><TextBlock Text="Yeniden denetle" FontSize="12"/></Button></StackPanel><ProgressRing x:Name="SetupProgress" IsActive="False" Width="22" Height="22" HorizontalAlignment="Left"/></StackPanel></Border>
+                    <Border Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="12" Padding="16"><StackPanel Spacing="10"><TextBlock Text="ALGILANAN BİLEŞENLER" Foreground="#C9D4E6" FontSize="10" FontWeight="SemiBold" CharacterSpacing="90"/><ListView x:Name="ToolsList" Background="Transparent" BorderThickness="0" SelectionMode="None"><ListView.ItemTemplate><DataTemplate><Grid Padding="8" ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition Width="100"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Name}" Foreground="#E7EDF8" FontSize="12"/><TextBlock Grid.Column="1" Text="{Binding State}" Foreground="#B4C1D4" FontSize="11"/><TextBlock Grid.Column="2" Text="{Binding Version}" Foreground="#8FA0B7" FontSize="10" TextTrimming="CharacterEllipsis"/></Grid></DataTemplate></ListView.ItemTemplate></ListView><TextBlock x:Name="SetupLogText" Text="Araç kontrolü için hazır." Foreground="#8FA0B7" FontSize="10" TextWrapping="Wrap"/></StackPanel></Border>
+                    <Border Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="12" Padding="16"><StackPanel Spacing="7"><TextBlock Text="PLATFORM BİLGİSİ" Foreground="#C9D4E6" FontSize="10" FontWeight="SemiBold" CharacterSpacing="90"/><TextBlock Text="• Swift Package projeleri, Windows Swift araç zinciri kuruluysa derlenip test edilebilir.&#xA;• SwiftUI / UIKit iOS derlemeleri, Xcode test hedefleri ve iOS Simulator için macOS üzerinde Xcode gerekir.&#xA;• Analiz yerel olarak çalışır; kaynak kodlarınız bu uygulama tarafından sunucuya yüklenmez." Foreground="#A7B5C9" FontSize="11" TextWrapping="Wrap" LineHeight="18"/></StackPanel></Border>
+                </StackPanel></ScrollViewer>
+            </Grid>
+
+            <Border Grid.Row="2" Background="#141F30" BorderBrush="#27374F" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,13,0,0">
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal" Spacing="8"><Ellipse Width="6" Height="6" Fill="#46C99A" VerticalAlignment="Center"/><TextBlock x:Name="StatusBarText" Text="Hazır · Yerel analiz" FontSize="10" Foreground="#A4B3C7"/></StackPanel><TextBlock Grid.Column="1" Text="SWIFTCORE STUDIO  ·  ÖNİZLEME" FontSize="9" Foreground="#7485A0" CharacterSpacing="45"/></Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
